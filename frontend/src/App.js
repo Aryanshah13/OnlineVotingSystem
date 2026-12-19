@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_URL } from './config';
 import LoginSignup from './Components/Login/LoginSignup';
 import Dashboard from './Components/Login/Dashboard';
 
@@ -14,7 +15,7 @@ const App = () => {
 
   const handleVote = async (party) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/vote/${encodeURIComponent(userData.voter_Id)}/${encodeURIComponent(party)}`, {
+      const response = await fetch(`${API_URL}/vote/${encodeURIComponent(userData.voter_Id)}/${encodeURIComponent(party)}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,7 +61,7 @@ const App = () => {
           // If `userData.status` is not reliable or not available:
           try {
             // Fetch status from the API endpoint:
-            const response = await fetch(`http://127.0.0.1:8000/dashboard/${userData.voter_Id}`); // Assuming the endpoint returns status
+            const response = await fetch(`${API_URL}/dashboard/${userData.voter_Id}`); // Assuming the endpoint returns status
             const responseData = await response.json();
             if (responseData.status === "Voted") {
               console.log("User has already voted (fetched from API)");
