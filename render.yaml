@@ -1,19 +1,20 @@
-# render.yaml
 services:
   - type: web
-    name: my-fastapi-app
-    env: python
-    buildCommand: |
-      # Install CMake
-      apt-get update
-      apt-get install -y cmake
-
-      # Install the dlib wheel first
-      pip install build
-      python -m build --wheel
-      pip install dist/dlib-<version>.whl
-
-      # Install Python dependencies
-      pip install --no-cache-dir -r requirements.txt
-    startCommand: "uvicorn main:app --host 0.0.0.0 --port 8000"
+    name: online-voting-api
+    runtime: python
     plan: free
+    buildCommand: ./build.sh
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.14  # the bundled dlib wheel is built for Python 3.10
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true

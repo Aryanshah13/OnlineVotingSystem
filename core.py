@@ -1,10 +1,16 @@
+import os
+
 from fastapi.middleware.cors import CORSMiddleware
 
-# List of allowed origins
-origins = ["http://127.0.0.1:5500/templates/",
-           "http://localhost:3000"]
+# Frontend origins allowed to call the API.
+# FRONTEND_URL can hold one URL or several separated by commas.
+origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+origins += [o.strip().rstrip("/") for o in os.getenv("FRONTEND_URL", "").split(",") if o.strip()]
 
-# Function to create and configure CORS middleware
+
 def create_cors_middleware(app):
     return CORSMiddleware(
         app,
