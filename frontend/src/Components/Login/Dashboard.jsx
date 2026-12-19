@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_URL } from '../../config';
 import './Dashboard.css'; // Import the CSS file
 import electionSymbol from '../Assets/election symbol.png';
 
@@ -31,7 +32,7 @@ const Dashboard = ({ userData, parties, handleVote, handleLogout }) => {
         return;
       }
 
-      const response = await fetch(`http://127.0.0.1:8000/dashboard/${encodeURIComponent(voterId)}`, {
+      const response = await fetch(`${API_URL}/dashboard/${encodeURIComponent(voterId)}`, {
         method: 'GET',
         headers: {
           'Accept': 'application/json',

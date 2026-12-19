@@ -3,6 +3,8 @@ import './LoginSignup.css';
 import userIcon from '../Assets/person.png';
 import pancardIcon from '../Assets/email.png';
 import passwordIcon from '../Assets/password.png';
+import Camera from './Camera';
+import { API_URL } from '../../config';
 
 const LoginSignup = ({ onRedirectToDashboard }) => {
   const [voter_Id, setVoterId] = useState('');
@@ -17,6 +19,8 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
   const [forgetpasswordSuccess,setForgetpasswordSuccess]=useState(false); // State to store the forget password success status
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
+  const [photo, setPhoto] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const handleActionChange = (newAction) => {
     setAction(newAction);
@@ -28,6 +32,16 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
     setForgetpasswordSuccess(false); // Reset forget password success status
     setPasswordChanged(false); // Reset password changed status
     setShowConfirmation(false); // Hide confirmation dialog
+    setPhoto(null);
+  };
+
+  const errorFrom = async (response, fallback) => {
+    try {
+      const data = await response.json();
+      return data.detail || data.message || fallback;
+    } catch (e) {
+      return fallback;
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -47,23 +61,31 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
     }
     // Submit logic for signup
     
+    if (!photo) {
+      setLoginError('Please take a face photo with your camera.');
+      return;
+    }
+    setLoginError('');
+    setBusy(true);
     try {
-      const response = await fetch('http://127.0.0.1:8000/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: `voter_Id=${voter_Id}&username=${username}&password=${password}`,
-      });
+      const form = new FormData();
+      form.append('voter_Id', voter_Id);
+      form.append('username', username);
+      form.append('password', password);
+      form.append('image', photo, 'face.jpg');
+      const response = await fetch(`${API_URL}/register`, { method: 'POST', body: form });
 
       if (!response.ok) {
-        throw new Error('Registration failed.');
+        throw new Error(await errorFrom(response, 'Registration failed.'));
       }
 
       setSignupSuccess(true);
+      setPhoto(null);
     } catch (error) {
       console.error('Error during registration:', error);
-      // Handle registration error, e.g., show an error message to the user
+      setLoginError(error.message || 'Registration failed. The server may be waking up; please try again in a minute.');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -74,23 +96,21 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
         setLoginError('Please fill in Voter ID and password.');
         return;
       }
-      const response = await fetch('http://127.0.0.1:8000/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: `voter_Id=${voter_Id}&password=${password}`,
-      });
+      if (!photo) {
+        setLoginError('Please take a face photo with your camera.');
+        return;
+      }
+      setLoginError('');
+      setBusy(true);
+      const form = new FormData();
+      form.append('voter_Id', voter_Id);
+      form.append('password', password);
+      form.append('image', photo, 'face.jpg');
+      const response = await fetch(`${API_URL}/login`, { method: 'POST', body: form });
 
       if (!response.ok) {
-      // Handle HTTP errors
-      const errorData = await response.json();
-      if (errorData.message === 'Voter not found') {
-        setLoginError('Voter not found. Please check your Voter ID.');
+        throw new Error(await errorFrom(response, 'Login failed.'));
       } else {
-        throw new Error(errorData.message || 'Login failed.');
-      }
-    } else {
       const responseData = await response.json();
       console.log('Response data:', responseData);
 
@@ -100,6 +120,8 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
   } catch (error) {
     console.error('Error during login:', error);
     setLoginError(error.message || 'An error occurred during login.');
+  } finally {
+    setBusy(false);
   }
 };
 
@@ -128,18 +150,20 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
         throw new Error('Please fill in all required fields.');
       }
 
-      const response = await fetch('http://127.0.0.1:8000/forgot-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: `voter_id=${voter_Id}&new_password=${new_password}&confirm_password=${confirm_password}`,
-      });
+      if (!photo) {
+        throw new Error('Please take a face photo with your camera.');
+      }
+      const form = new FormData();
+      form.append('voter_id', voter_Id);
+      form.append('new_password', new_password);
+      form.append('confirm_password', confirm_password);
+      form.append('image', photo, 'face.jpg');
+      const response = await fetch(`${API_URL}/forgot-password`, { method: 'POST', body: form });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Password reset failed.');
+        throw new Error(await errorFrom(response, 'Password reset failed.'));
       }
+      setLoginError('');
 
       setPasswordChanged(true); // Set password changed status to true
     } catch (error) {
@@ -199,6 +223,8 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
         </div>
       </div>
 
+      {!forgetpasswordSuccess && <Camera photo={photo} onCapture={setPhoto} />}
+
       {action === "Sign Up" ? null : (
         <div className="new" onClick={() => handleActionChange("Sign Up")}>
           New User? <span>Click Here!</span>
@@ -219,8 +245,8 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
       ) : null}
 
       <div className="submit-container">
-        <button className="submit" onClick={action === "Login" ? handleLogin : handleSubmit}>
-          {action === "Login" ? "Login" : "Submit"}
+        <button className="submit" disabled={busy} onClick={action === "Login" ? handleLogin : handleSubmit}>
+          {busy ? "Checking face..." : action === "Login" ? "Login" : "Submit"}
         </button>
       </div>
 
@@ -286,6 +312,7 @@ const LoginSignup = ({ onRedirectToDashboard }) => {
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
+          <Camera photo={photo} onCapture={setPhoto} />
           <button className="submit" onClick={handleForgetPassword}>
             Submit
           </button>
