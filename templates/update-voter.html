@@ -101,7 +101,7 @@ document.getElementById("searchButton").addEventListener("click", function(event
     event.preventDefault();
     const voterId = document.getElementById("voterId").value;
 
-    fetch(`http://127.0.0.1:8000/search-voter/${voterId}`)
+    fetch(`/search-voter/${voterId}`)
     .then(response => {
         if (!response.ok) {
             throw new Error("User not found");
@@ -131,7 +131,7 @@ document.getElementById("updateForm").addEventListener("submit", function(event)
     const name = formData.get("name");
     // Add more fields as needed
 
-    fetch(`http://127.0.0.1:8000/users/${voterId}`, {
+    fetch(`/users/${voterId}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
@@ -155,7 +155,7 @@ document.getElementById("updateForm").addEventListener("submit", function(event)
     });
 });
 function goBack() {
-    window.location.href = "http://127.0.0.1:8000/admin/dashboard";
+    window.location.href = "/admin/dashboard";
 }
 </script>
 

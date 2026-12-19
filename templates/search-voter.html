@@ -99,7 +99,7 @@
         event.preventDefault();
         
         const voterId = document.getElementById("voterId").value;
-        const url = `http://127.0.0.1:8000/search-voter/${voterId}`;
+        const url = `/search-voter/${voterId}`;
 
         try {
             const response = await fetch(url, {
@@ -126,7 +126,7 @@
         `;
     }
 function goBack(){
-    window.location.href="http://127.0.0.1:8000/admin/dashboard";
+    window.location.href="/admin/dashboard";
 }
 </script>
 

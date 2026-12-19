@@ -92,7 +92,7 @@ document.getElementById("deleteButton").addEventListener("click", function(event
         return; // Do nothing if user cancels deletion
     }
 
-    fetch(`http://127.0.0.1:8000/users/${voterId}`, {
+    fetch(`/users/${voterId}`, {
         method: 'DELETE'
     })
     .then(response => {
@@ -115,7 +115,7 @@ document.getElementById("deleteButton").addEventListener("click", function(event
     });
 });
 function goBack(){
-    window.location.href="http://127.0.0.1:8000/admin/dashboard";
+    window.location.href="/admin/dashboard";
 }
 </script>
 
